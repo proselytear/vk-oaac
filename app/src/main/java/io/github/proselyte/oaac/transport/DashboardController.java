@@ -8,6 +8,7 @@ import io.micrometer.observation.annotation.Observed;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,7 +23,11 @@ public class DashboardController {
 
     @Observed(name = MetricsContract.Observations.ENDPOINT_DASHBOARD)
     @GetMapping("/{id}")
-    public DashboardResponse dashboard(@PathVariable String id) {
-        return dashboardService.composeDashboard(id, PartnerMode.NORMAL, null);
+    public DashboardResponse dashboard(
+        @PathVariable String id,
+        @RequestParam(defaultValue = "normal") String partnerMode,
+        @RequestParam(required = false) String transactionMode
+    ) {
+        return dashboardService.composeDashboard(id, PartnerMode.from(partnerMode), transactionMode);
     }
 }
