@@ -1,0 +1,7 @@
+.git
+.gradle
+build
+*/build
+diagrams/rendered
+jmeter/results
+

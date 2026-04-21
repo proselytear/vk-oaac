@@ -1,0 +1,27 @@
+@startuml
+title D2: Ship Compartments Analogy
+skinparam componentStyle rectangle
+
+rectangle "Service Hull" {
+  rectangle "Compartment A\nTransport" as a
+  rectangle "Compartment B\nBusiness" as b
+  rectangle "Compartment C\nData + Partner" as c
+}
+
+rectangle "Monitoring Bridge" as bridge
+database "Postgres Engine Room" as db
+cloud "Partner Sea" as sea
+
+a --> b
+b --> c
+c --> db
+c --> sea
+a ..> bridge
+
+note right of c
+If one compartment floods
+the rest should remain observable.
+end note
+
+@enduml
+

@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: oaac-app
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/oaac}
+    username: ${SPRING_DATASOURCE_USERNAME:oaac}
+    password: ${SPRING_DATASOURCE_PASSWORD:oaac}
+    hikari:
+      pool-name: oaac-hikari
+      maximum-pool-size: ${APP_DB_POOL_MAX:5}
+      minimum-idle: ${APP_DB_POOL_MIN_IDLE:1}
+      connection-timeout: ${APP_DB_CONNECTION_TIMEOUT_MS:1500}
+      validation-timeout: 1000
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    mbeanregistry:
+      enabled: true
+    threads:
+      max: ${SERVER_TOMCAT_MAX_THREADS:16}
+      min-spare: 4
+
+partner:
+  base-url: ${PARTNER_BASE_URL:http://localhost:8089/partner-api}
+
+demo:
+  default-transaction-strategy: ${DEMO_DEFAULT_TRANSACTION_STRATEGY:release_before_http}
+  partner-connect-timeout: 500ms
+  partner-read-timeout: ${DEMO_PARTNER_READ_TIMEOUT:2500ms}
+  readiness-cache-ttl: ${DEMO_READINESS_CACHE_TTL:5s}
+
+management:
+  observations:
+    annotations:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        liveness:
+          include: livenessState,ping
+        readiness:
+          include: readinessState,databaseReadiness
+  metrics:
+    use-global-registry: false
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        oaac.endpoint.latency: true
+        oaac.partner.client.latency: true
+        oaac.readiness.db.latency: true
+        oaac.dashboard.composition: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+    export:
+      enabled: true
+      otlp:
+        enabled: true
+  opentelemetry:
+    resource-attributes:
+      deployment.environment: local-demo
+      service.namespace: vk-talk
+    tracing:
+      export:
+        otlp:
+          endpoint: ${MANAGEMENT_OTLP_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
+          transport: http
+          timeout: 5s
+
+info:
+  app:
+    name: Observability as Code Demo
+    contract-version: 1
+
+logging:
+  include-application-name: false
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        service: ${spring.application.name}
+  level:
+    root: INFO
+    io.github.proselyte.oaac: INFO

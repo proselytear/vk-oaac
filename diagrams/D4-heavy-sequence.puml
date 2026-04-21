@@ -1,0 +1,26 @@
+@startuml
+title D4: Heavy Endpoint Sequence
+
+actor User
+participant "Tomcat Thread" as Thread
+participant "DashboardService" as Service
+participant "JdbcTemplate" as Jdbc
+database "PostgreSQL" as Db
+participant "PartnerClient" as Partner
+cloud "WireMock Partner API" as Api
+
+User -> Thread : GET /api/v1/dashboard/{id}
+Thread -> Service : composeDashboard()
+Service -> Jdbc : SELECT dashboard_cards
+Jdbc -> Db : query
+Db --> Jdbc : row
+Jdbc --> Service : DashboardRow
+Service -> Partner : fetchProfile()
+Partner -> Api : GET /partner-api/profile/{id}
+Api --> Partner : slow/error/normal
+Partner --> Service : PartnerProfile
+Service --> Thread : DTO
+Thread --> User : JSON response
+
+@enduml
+

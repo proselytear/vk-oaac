@@ -1,0 +1,27 @@
+plugins {
+    id 'base'
+}
+
+allprojects {
+    group = 'io.github.proselyte'
+    version = '0.6.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+}
+

@@ -1,0 +1,28 @@
+@startuml
+title D7: Anti-pattern HTTP Inside Transaction
+
+actor User
+participant "DashboardService" as Service
+participant "Tx Boundary" as Tx
+database "Hikari / Postgres" as Db
+participant "PartnerClient" as Http
+cloud "Partner API" as Api
+
+User -> Service : GET /dashboard/{id}?transactionMode=hold_connection
+Service -> Tx : begin read-only tx
+Tx -> Db : acquire JDBC connection
+Service -> Db : SELECT dashboard_cards
+Db --> Service : row
+Service -> Http : external HTTP call
+Http -> Api : GET partner profile
+note right of Db
+Connection stays occupied
+while thread waits on network I/O.
+end note
+Api --> Http : slow/error/timeout
+Service -> Tx : commit / rollback
+Tx -> Db : release connection
+Service --> User : response or error
+
+@enduml
+

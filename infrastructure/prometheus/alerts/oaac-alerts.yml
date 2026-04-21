@@ -1,0 +1,43 @@
+groups:
+  - name: oaac-capacity
+    rules:
+      - alert: TomcatThreadSaturationHigh
+        expr: max_over_time(tomcat_threads_busy[5m]) / max(tomcat_threads_config_max) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: oaac-app
+        annotations:
+          summary: Tomcat worker saturation is above 90%
+          description: Heavy traffic is exhausting request threads and may blind actuator/prometheus.
+
+      - alert: HikariPendingConnections
+        expr: max_over_time(hikaricp_connections_pending[2m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+          service: oaac-app
+        annotations:
+          summary: Hikari has pending borrowers
+          description: The service is queueing for JDBC connections and admin/readiness may degrade.
+
+      - alert: PartnerTimeoutRateHigh
+        expr: sum(rate(oaac_partner_client_requests_total{result=~"timeout|error"}[5m])) / clamp_min(sum(rate(oaac_partner_client_requests_total[5m])), 0.001) > 0.20
+        for: 5m
+        labels:
+          severity: critical
+          service: oaac-app
+        annotations:
+          summary: Partner dependency timeout or error rate is high
+          description: Partner API is slow or failing and is pushing the service into an incident path.
+
+      - alert: ActuatorHealthLatencyP99High
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~"/actuator/health.*"}[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: oaac-app
+        annotations:
+          summary: Actuator health latency p99 exceeds one second
+          description: Monitoring can become part of the problem when the health endpoint slows down.
+

@@ -1,0 +1,22 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/partner-api/profile/([^/]+)",
+    "queryParameters": {
+      "mode": {
+        "equalTo": "slow"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 4000,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"],
+    "body": "{\n  \"dashboardId\": \"{{request.pathSegments.[2]}}\",\n  \"partnerState\": \"degraded\",\n  \"advisor\": \"partner-core\",\n  \"recommendation\": \"external-http-is-too-slow\",\n  \"riskScore\": 93,\n  \"processingMs\": 4000\n}\n"
+  }
+}
+

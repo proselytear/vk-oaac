@@ -1,0 +1,11 @@
+@startuml
+title D6b: Circuit Breaker State Diagram
+
+[*] --> Closed
+Closed --> Open : failures exceed threshold
+Open --> HalfOpen : cool-down elapsed
+HalfOpen --> Closed : probe succeeds
+HalfOpen --> Open : probe fails
+
+@enduml
+

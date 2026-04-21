@@ -1,0 +1,20 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/partner-api/profile/([^/]+)",
+    "queryParameters": {
+      "mode": {
+        "equalTo": "error"
+      }
+    }
+  },
+  "response": {
+    "status": 500,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"],
+    "body": "{\n  \"dashboardId\": \"{{request.pathSegments.[2]}}\",\n  \"error\": \"partner-downstream-failed\"\n}\n"
+  }
+}

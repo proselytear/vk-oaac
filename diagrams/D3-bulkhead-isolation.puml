@@ -1,0 +1,28 @@
+@startuml
+title D3: Bulkhead Isolation
+skinparam componentStyle rectangle
+
+rectangle "Tomcat worker pool" as tomcat
+rectangle "Heavy endpoint slots" as heavy
+rectangle "Admin + actuator slots" as light
+database "Hikari pool" as hikari
+cloud "Partner API" as partner
+
+tomcat --> heavy
+tomcat --> light
+heavy --> hikari
+heavy --> partner
+light --> hikari
+
+note bottom of heavy
+Heavy traffic can consume
+threads and JDBC connections.
+end note
+
+note bottom of light
+Admin and actuator should stay
+small, bounded and observable.
+end note
+
+@enduml
+

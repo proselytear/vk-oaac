@@ -1,0 +1,20 @@
+@startuml
+title D6: Circuit Breaker Container View
+skinparam componentStyle rectangle
+
+rectangle "DashboardService" as service
+rectangle "Circuit Breaker" as cb
+cloud "Partner API" as partner
+rectangle "Fallback / error budget accounting" as fallback
+
+service --> cb
+cb --> partner
+cb --> fallback : open / half-open
+
+note bottom of cb
+Talk step for future hardening:
+bounded retries and short-circuiting.
+end note
+
+@enduml
+

@@ -1,0 +1,19 @@
+@startuml
+title D1: 3-tier Container View
+skinparam componentStyle rectangle
+
+rectangle "Transport\nSpring MVC / Tomcat" as transport
+rectangle "Business\nDashboardService / AdminStatusService" as business
+rectangle "Data & Integration\nJdbcTemplate + PartnerClient" as data
+database "PostgreSQL" as postgres
+cloud "Partner API\nWireMock" as partner
+cloud "Observability Stack\nPrometheus / Grafana / Loki / Tempo / Alloy" as obs
+
+transport --> business
+business --> data
+data --> postgres
+data --> partner
+transport ..> obs : metrics / logs / traces
+
+@enduml
+

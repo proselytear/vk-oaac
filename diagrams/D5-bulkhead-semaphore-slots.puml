@@ -1,0 +1,29 @@
+@startuml
+title D5: Bulkhead Semaphore Slots
+
+rectangle "Bulkhead semaphore" {
+  rectangle "slot-1" as s1
+  rectangle "slot-2" as s2
+  rectangle "slot-3" as s3
+  rectangle "slot-4" as s4
+}
+
+cloud "Heavy request A" as a
+cloud "Heavy request B" as b
+cloud "Heavy request C" as c
+cloud "Heavy request D" as d
+cloud "Heavy request E" as e
+
+a --> s1
+b --> s2
+c --> s3
+d --> s4
+e --> s4 : waits / rejected
+
+note bottom
+The demo does not implement semaphore bulkheads yet,
+but the diagram is used in the talk as a next step.
+end note
+
+@enduml
+

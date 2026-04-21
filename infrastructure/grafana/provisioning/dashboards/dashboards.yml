@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: OAAC dashboards
+    orgId: 1
+    folder: Observability as Code
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+

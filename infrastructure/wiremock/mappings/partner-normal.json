@@ -1,0 +1,16 @@
+{
+  "priority": 100,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/partner-api/profile/([^/]+)"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"],
+    "body": "{\n  \"dashboardId\": \"{{request.pathSegments.[2]}}\",\n  \"partnerState\": \"healthy\",\n  \"advisor\": \"partner-core\",\n  \"recommendation\": \"ship-fast-but-watch-pool\",\n  \"riskScore\": 18,\n  \"processingMs\": 140\n}\n"
+  }
+}
+

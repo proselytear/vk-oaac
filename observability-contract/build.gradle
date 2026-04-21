@@ -1,0 +1,14 @@
+plugins {
+    id 'java-library'
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir project.layout.projectDirectory
+            include 'observability-contract.yml'
+            include 'README.md'
+        }
+    }
+}
+

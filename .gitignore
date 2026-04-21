@@ -1,0 +1,12 @@
+.DS_Store
+.gradle/
+build/
+*/build/
+.idea/
+*.iml
+.vscode/
+out/
+jmeter/results/
+diagrams/rendered/
+*.log
+

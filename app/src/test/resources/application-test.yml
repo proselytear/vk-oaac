@@ -1,0 +1,5 @@
+management:
+  metrics:
+    use-global-registry: false
+  tracing:
+    enabled: false
