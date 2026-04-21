@@ -1,5 +1,3 @@
 rootProject.name = 'oaac'
 
 include 'app'
-include 'observability-contract'
-
