@@ -31,4 +31,3 @@ public class DashboardController {
         return dashboardService.composeDashboard(id, PartnerMode.from(partnerMode), transactionMode);
     }
 }
-
