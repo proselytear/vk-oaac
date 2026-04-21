@@ -10,6 +10,15 @@
 docker compose up --build -d
 ```
 
+Если вы переключаетесь между stage-ветками доклада, перед повторным стартом
+сделайте полную пересборку окружения, чтобы старые provisioned dashboards не
+оставались в Grafana:
+
+```bash
+docker compose down -v
+docker compose up --build -d
+```
+
 Дальше откройте:
 
 - App: `http://localhost:8080`
@@ -152,6 +161,12 @@ make load-partner-slow
 ./scripts/run-load.sh mix
 ```
 
+При необходимости образ JMeter можно переопределить:
+
+```bash
+JMETER_IMAGE=justb4/jmeter:5.5 ./scripts/run-load.sh mix
+```
+
 ## 9. Диаграммы
 
 PlantUML-диаграммы лежат в `diagrams/`.
@@ -177,4 +192,3 @@ make gen-diagrams
 Почему raw path запрещён:
 
 - потому что `uri=/api/v1/dashboard/123` мгновенно ломает cardinality budget.
-
