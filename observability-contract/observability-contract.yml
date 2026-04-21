@@ -1,0 +1,146 @@
+version: 1
+service:
+  name: oaac-app
+  tiering:
+    - transport
+    - business
+    - data
+  endpoints:
+    - id: dashboard
+      method: GET
+      path: /api/v1/dashboard/{id}
+      purpose: Heavy business endpoint combining PostgreSQL and Partner API data.
+    - id: admin-status
+      method: GET
+      path: /api/v1/admin/status
+      purpose: Lightweight admin endpoint that still touches the database.
+    - id: actuator-health
+      method: GET
+      path: /actuator/health
+      purpose: Liveness and readiness reporting.
+    - id: actuator-prometheus
+      method: GET
+      path: /actuator/prometheus
+      purpose: Prometheus scrape endpoint.
+
+metrics:
+  required:
+    - name: http.server.requests
+      type: timer
+      tags: [method, status, uri, outcome]
+      notes: Built-in RED timer for heavy, admin and actuator traffic.
+    - name: tomcat.threads.busy
+      type: gauge
+      tags: []
+      notes: Busy Tomcat worker threads.
+    - name: tomcat.threads.config.max
+      type: gauge
+      tags: []
+      notes: Max configured Tomcat worker threads.
+    - name: hikaricp.connections.active
+      type: gauge
+      tags: [pool]
+      notes: Active connections in Hikari pool.
+    - name: hikaricp.connections.idle
+      type: gauge
+      tags: [pool]
+      notes: Idle connections in Hikari pool.
+    - name: hikaricp.connections.pending
+      type: gauge
+      tags: [pool]
+      notes: Pending requests waiting for a JDBC connection.
+    - name: oaac.endpoint.requests
+      type: counter
+      tags: [endpoint, result, transaction.strategy, partner.mode]
+      notes: Low-cardinality request counter for demo endpoints.
+    - name: oaac.endpoint.latency
+      type: timer
+      tags: [endpoint, result, transaction.strategy, partner.mode]
+      notes: Endpoint timer used by alerts and dashboards.
+    - name: oaac.dashboard.composition
+      type: timer
+      tags: [transaction.strategy, result]
+      notes: Business section timer for dashboard assembly.
+    - name: oaac.partner.client.requests
+      type: counter
+      tags: [partner.mode, result]
+      notes: Counter of Partner API calls.
+    - name: oaac.partner.client.latency
+      type: timer
+      tags: [partner.mode, result]
+      notes: Partner API latency and timeout signal.
+    - name: oaac.tx.connection.hold
+      type: timer
+      tags: [transaction.strategy, result]
+      notes: Time spent holding the JDBC connection while waiting for partner.
+    - name: oaac.readiness.db.latency
+      type: timer
+      tags: [result]
+      notes: Cached readiness DB probe duration.
+
+cardinality:
+  rules:
+    - name: no-raw-uri
+      description: Never emit raw request paths as meter tags; only templated paths are allowed.
+      forbidden_examples:
+        - /api/v1/dashboard/123
+        - /api/v1/dashboard/42
+      allowed_examples:
+        - /api/v1/dashboard/{id}
+        - /api/v1/admin/status
+        - /actuator/health
+    - name: no-business-identifiers-in-tags
+      description: Do not emit dashboard ids, partner ids, usernames, trace ids or SQL statements as metric labels.
+
+invariants:
+  - name: endpoint-counter-matches-timer-count
+    expression: oaac.endpoint.requests{tags} == oaac.endpoint.latency_seconds_count{tags}
+  - name: partner-counter-matches-timer-count
+    expression: oaac.partner.client.requests{tags} == oaac.partner.client.latency_seconds_count{tags}
+  - name: readiness-probe-is-cached
+    expression: readiness DB probe uses a cache window and bounded timeout to avoid pool amplification.
+
+alerts:
+  - name: TomcatThreadSaturationHigh
+    expr: tomcat_threads_busy / tomcat_threads_config_max > 0.9
+    for: 5m
+  - name: HikariPendingConnections
+    expr: max_over_time(hikaricp_connections_pending[2m]) > 0
+    for: 2m
+  - name: PartnerTimeoutRateHigh
+    expr: partner timeout or error rate exceeds threshold
+    for: 5m
+  - name: ActuatorHealthLatencyP99High
+    expr: health endpoint p99 latency exceeds threshold
+    for: 5m
+
+logs:
+  format: logstash-json
+  required_fields:
+    - '@timestamp'
+    - level
+    - logger_name
+    - message
+    - traceId
+    - spanId
+    - service
+  rules:
+    - Every application log line must be JSON.
+    - Trace and span ids must be present when request context exists.
+    - Stack traces must stay in the JSON payload, never split into multiline console logs.
+
+traces:
+  required_spans:
+    - name: oaac.endpoint.dashboard
+      attributes: [endpoint, transaction.strategy, partner.mode]
+    - name: oaac.endpoint.admin-status
+      attributes: [endpoint]
+    - name: oaac.dashboard.compose
+      attributes: [transaction.strategy]
+    - name: oaac.partner.call
+      attributes: [partner.mode]
+    - name: oaac.readiness.db
+      attributes: [cached]
+  rules:
+    - Use low-cardinality attributes only.
+    - Do not attach dashboard ids or SQL text to span attributes.
