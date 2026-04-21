@@ -12,6 +12,8 @@ import io.micrometer.core.instrument.Tags;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.stereotype.Component;
@@ -20,6 +22,8 @@ import org.springframework.web.client.RestClientException;
 
 @Component
 public class ObservedOperationSupport {
+
+    private static final Logger logger = LoggerFactory.getLogger(ObservedOperationSupport.class);
 
     private final ObservationRegistry observationRegistry;
     private final MeterRegistry meterRegistry;
@@ -115,6 +119,7 @@ public class ObservedOperationSupport {
 
         observation.start();
         try (Observation.Scope ignored = observation.openScope()) {
+            logger.info("Observed operation started: {}", observationName);
             return action.get();
         } catch (RuntimeException exception) {
             result = classify(exception);
@@ -152,6 +157,7 @@ public class ObservedOperationSupport {
 
         observation.start();
         try (Observation.Scope ignored = observation.openScope()) {
+            logger.info("Observed operation started: {}", observationName);
             return action.get();
         } catch (RuntimeException exception) {
             result = classify(exception);
