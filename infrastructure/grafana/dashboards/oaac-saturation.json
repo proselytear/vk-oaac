@@ -37,7 +37,7 @@
       },
       "targets": [
         {
-          "expr": "tomcat_threads_busy / tomcat_threads_config_max",
+          "expr": "tomcat_threads_busy_threads / clamp_min(tomcat_threads_config_max_threads, 1)",
           "legendFormat": "busy/max",
           "refId": "A"
         }
