@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RESULTS_DIR="${ROOT_DIR}/jmeter/results"
 SCENARIO="${1:-smoke}"
+JMETER_IMAGE="${JMETER_IMAGE:-justb4/jmeter:5.5}"
 
 case "${SCENARIO}" in
   smoke)
@@ -25,10 +26,9 @@ mkdir -p "${RESULTS_DIR}"
 
 docker run --rm \
   -v "${ROOT_DIR}/jmeter:/tests" \
-  justb4/jmeter:5.6.3 \
+  "${JMETER_IMAGE}" \
   -n \
   -t "/tests/${PLAN}" \
   -l "/tests/results/${SCENARIO}.jtl" \
   -Jhost="${JMETER_HOST:-host.docker.internal}" \
   -Jport="${JMETER_PORT:-8080}"
-

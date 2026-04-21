@@ -19,12 +19,6 @@ compactor:
   compaction:
     block_retention: 24h
 
-metrics_generator:
-  registry:
-    external_labels:
-      source: tempo
-      stack: oaac
-
 storage:
   trace:
     backend: local
@@ -32,11 +26,3 @@ storage:
       path: /tmp/tempo/wal
     local:
       path: /tmp/tempo/traces
-
-overrides:
-  defaults:
-    metrics_generator:
-      processors:
-        - service-graphs
-        - span-metrics
-
